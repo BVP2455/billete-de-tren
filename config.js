@@ -15,11 +15,12 @@ window.VIAJE = {
 
   titulo: "¡Has llegado!",
   mensaje: [
-    "Si estás leyendo esto, has cruzado un pueblo, un reino, un campo, un barrio y una mansión llena de zombis. El viaje de verdad va a ser pan comido.",
-    "Pásatelo genial, haz muchas fotos y acuérdate de guardar partida de vez en cuando.",
-    "Aquí te esperamos."
+    "Has sobrevivido a zombis, setas y cocinas en llamas, así que un tren a Málaga lo tienes chupado.",
+    "Espero que tengas un viaje buenísimo y unas felices fiestas con tu gente. Y que te aprovechen los conos para el camino, que una viajera bien equipada llega más lejos.",
+    "Te echaré de menos estas semanas, espero haberme ganado el seguir hablando estas semanas contigo jeje.",
+    "Un beso, ojitos heterocromáticos."
   ],
-  firma: "Javi",
+  firma: "Javi Marujilla",
 
   // Lo que canta mini Quevedo: fragmento oficial de "Jukiar" en Apple Music.
   cancion: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/ee/66/44ee66e4-7e27-8611-6c8f-74a9d0289ac9/mzaf_902917860167062049.plus.aac.p.m4a"
