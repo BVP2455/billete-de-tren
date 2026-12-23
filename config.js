@@ -1,16 +1,13 @@
 // Todo lo personal está aquí. Cambia los textos entre comillas y nada más.
 window.VIAJE = {
-  nombre: "Viajera",
+  nombre: "Marina",
   origen: "Sevilla Santa Justa",
   destino: "Málaga María Zambrano",
   fecha: "23 DIC 2026",
-  hora: "17:30",
+  hora: "18:30",
   tren: "AVEntura 2312",
   coche: "5",
   plaza: "1UP",
-  clase: "Jugadora 1",
-  tarifa: "Amistad",
-  localizador: "VUELVE",
 
   // Dificultad y aspecto de la protagonista.
   vidas: 3,

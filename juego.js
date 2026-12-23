@@ -383,7 +383,7 @@ $("subir").onclick = empezar;
 $("otra").onclick = seguir;
 $("sonido").onclick = e => { mudo = !mudo; $("sonido").classList.toggle("mudo", mudo); $("sonido").setAttribute("aria-pressed", mudo); e.currentTarget.blur(); };
 
-["nombre", "origen", "destino", "fecha", "hora", "tren", "coche", "plaza", "clase", "tarifa", "localizador", "titulo", "firma"].forEach(c => { $(c).textContent = V[c]; });
+["nombre", "origen", "destino", "fecha", "hora", "tren", "coche", "plaza", "titulo", "firma"].forEach(c => { $(c).textContent = V[c]; });
 $("texto").replaceChildren(...V.mensaje.map(t => Object.assign(document.createElement("p"), { textContent: t })));
 if (/^https:\/\//.test(V.playlist)) { $("playlist").href = V.playlist; $("playlist").hidden = false; }
 requestAnimationFrame(bucle);
