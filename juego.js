@@ -46,6 +46,25 @@ function medir() {
 
 /* ---------- Sonido ---------- */
 let audio = null, mudo = false, notaSig = 0, notaN = 0;
+// En iPhone, Web Audio se calla con el interruptor de silencio salvo que la página
+// se declare como reproductora. En iOS antiguos se consigue con un <audio> mudo en bucle.
+let silencio = null;
+function despertarAudio() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    else if (/iP(hone|ad|od)/.test(navigator.userAgent)) {
+      if (!silencio) {
+        const n = 4000, b = new DataView(new ArrayBuffer(44 + n)), t = (p, s) => [...s].forEach((c, i) => b.setUint8(p + i, c.charCodeAt(0)));
+        t(0, "RIFF"); b.setUint32(4, 36 + n, true); t(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+        b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); t(36, "data"); b.setUint32(40, n, true);
+        for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+        silencio = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: "audio/wav" }))); silencio.loop = true;
+      }
+      if (silencio.paused) silencio.play().catch(() => {});
+    }
+  } catch (e) { /* el juego sigue sin sonido */ }
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== "running") audio.resume().catch(() => {}); } catch (e) { audio = null; }
+}
 function nota(f, cuando, dura, vol, tipo = "square", hasta) {
   const o = audio.createOscillator(), g = audio.createGain();
   o.type = tipo; o.frequency.setValueAtTime(f, cuando);
@@ -104,7 +123,7 @@ function generar() {
 function mostrar(id) { ["inicio", "juego"].forEach(s => { $(s).hidden = s !== id; }); }
 
 function empezar() {
-  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
+  despertarAudio();
   mostrar("juego"); medir(); cargarCancion();
   E = {
     modo: "corre", x: 0, y: TECHO, vy: 0, suelo: true, saltos: 0, aire: 0, buffer: 0, vidas: V.vidas || 3, protegida: 0, estrella: 0, flota: 0,
@@ -352,7 +371,9 @@ addEventListener("keydown", e => { if (!["Space", "ArrowUp"].includes(e.code) ||
 addEventListener("keyup", () => { pulsado = false; });
 addEventListener("contextmenu", e => { if (!$("juego").hidden) e.preventDefault(); });
 addEventListener("resize", medir);
-document.addEventListener("visibilitychange", () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
+document.addEventListener("visibilitychange", () => { if (!audio) return; if (document.hidden) { audio.suspend(); if (silencio) silencio.pause(); } else despertarAudio(); });
+// Safari puede dejar el audio interrumpido (llamada, bloqueo): cualquier toque lo recupera.
+["touchend", "click"].forEach(n => document.addEventListener(n, () => { if (audio && audio.state !== "running") despertarAudio(); }));
 
 $("subir").onclick = empezar;
 $("sonido").onclick = e => { mudo = !mudo; $("sonido").classList.toggle("mudo", mudo); $("sonido").setAttribute("aria-pressed", mudo); e.currentTarget.blur(); };
