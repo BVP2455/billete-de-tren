@@ -61,7 +61,9 @@ function tocarPaso(tema, n, c) {
 
 let temaActual = -1;
 function musica() {
-  if (mudo || !audio || audio.state !== "running" || !E || E.modo !== "corre") return;
+  if (mudo || !audio || audio.state !== "running" || !E) return;
+  // En el final solo suena si no se ha podido cargar la canción.
+  if (E.modo !== "corre" && !(E.modo === "final" && F.abierto && !voz)) return;
   if (temaActual !== E.mundo) { temaActual = E.mundo; notaN = 0; notaSig = Math.max(notaSig, audio.currentTime + .1); }
   if (notaSig < audio.currentTime) notaSig = audio.currentTime + .05;
   while (notaSig < audio.currentTime + .18) { tocarPaso(temaActual, notaN++, notaSig); notaSig += TEMAS[temaActual].paso; }

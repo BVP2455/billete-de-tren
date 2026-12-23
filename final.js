@@ -12,7 +12,7 @@ function empezarFinal() {
   c.tipo = 0; c.w = fin + 30 - c.x;
   E.cosas.forEach(a => { if (a.x < E.x + 170) for (let i = 0; i < 5; i++) chispa(a.x, a.y + 6, azar(-30, 30), azar(-40, 10), .5, "#ffffff"); });
   E.cosas = [];
-  F = { t: 0, x0: E.x, frenada, fin, morro: fin + 30, suelo: TECHO + 26, abierto: false, canta: true, carta: false, y0: c.y };
+  F = { t: 0, x0: E.x, frenada, fin, morro: fin + 30, suelo: TECHO + 26, abierto: false, boca: 0, carta: false, y0: c.y };
   E.modo = "final"; E.giro = 0; E.flota = 0; E.protegida = 0; E.estrella = 0; pulsado = false;
   $("km").textContent = META + " km"; $("avance").style.transform = "none";
   $("marcador").hidden = true; $("pista").hidden = true; sonar("meta");
@@ -35,7 +35,7 @@ function avanzarFinal(dt) {
   } else if (!E.suelo) { E.suelo = true; E.giro = 0; E.vy = 0; E.x = F.morro + 68; E.y = F.suelo; E.aplasta = .25; polvo(8); sonar("salto"); }
   if (t > 4.6) E.aplasta = Math.abs(Math.sin(t * 7)) * .1;
   if (t > 6 && !F.abierto) {
-    F.abierto = true; E.sacude = .3; sonar("regalo"); cartel("¡Málaga!");
+    F.abierto = true; E.sacude = .3; sonar("regalo"); cartel("¡Málaga!"); cantar(); temaActual = -1;
     for (let i = 0; i < 60; i++) chispa(F.morro + 108, F.suelo - 14, azar(-90, 90), azar(-190, -30), azar(.7, 1.8), elegir(LUCES), 170);
   }
   if (F.abierto && Math.random() < dt * 14) chispa(F.morro + azar(20, 180), F.suelo - 130, azar(-10, 10), azar(18, 40), 2.6, elegir(LUCES), 6);
@@ -72,6 +72,7 @@ function pintarEstacion(cam) {
   caja("#5d3b52", a - 6, y, 154, 60); caja("#a8688a", a - 6, y, 154, 3); caja("#ffe14d", a - 6, y + 4, 154, 1);
   for (let i = 0; i < 13; i++) caja(LUCES[(i + Math.floor(t * 5)) % 4], a - 1 + i * 12, y + 8, 3, 3);
   for (const p of [2, 122]) { caja(COLORES.k, a + p, y - 28, 18, 28); const r = Math.floor(t * 8) % 2; caja("#5c6286", a + p + 4 - r, y - 25, 10 + r * 2, 8); caja("#5c6286", a + p + 3 - r, y - 14, 12 + r * 2, 11); caja("#262a4d", a + p + 7, y - 11, 4, 5); }
+  escuchar();
   // Regalo o cantante
   const s = a + 66;
   if (!F.abierto) { const m = F.t > 4.8 ? Math.round(Math.sin(t * 45) * 2) : 0; ctx.drawImage(SPRITES.regalo, s - 14 + m, y - 28, 28, 28); }
@@ -84,7 +85,7 @@ function pintarEstacion(cam) {
 
 // Caricatura en píxeles: gafas oscuras, barba corta, cadena y micro.
 function quevedo(x, y, t) {
-  const canta = F.canta, b = canta ? Math.floor(t * 4) % 2 : 0, gesto = canta ? Math.floor(t * 2) % 4 : 0, boca = canta && Math.floor(t * 9) % 3;
+  const b = Math.floor(t * 4) % 2, gesto = Math.floor(t * 2) % 4, boca = voz ? F.boca : Math.floor(t * 9) % 3;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   const P = (c, a, d, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, d, w, h); }, k = COLORES.k, piel = "#e0ab80", pelo = "#2a1c1a";
   P(k, -5, -8, 4, 7); P(k, 1, -8, 4, 7); P("#3c5a8c", -4, -8, 3, 6); P("#3c5a8c", 1, -8, 3, 6); P("#ffffff", -6, -2, 5, 2); P("#ffffff", 1, -2, 5, 2);
@@ -97,31 +98,40 @@ function quevedo(x, y, t) {
   P(pelo, -5, -21 + b, 10, 2); P(pelo, -3, -23 + b, 6, 1); P(boca ? "#7c2430" : pelo, -2, -22 + b, 4, boca || 1); if (boca === 2) P("#ffffff", -1, -22 + b, 2, 1);
   P(k, 3, -18 + b, 7, 5); P("#f3f4fa", 5, -16 + b, 4, 4); P(piel, 4, -18 + b, 4, 3); P(k, 3, -22 + b, 4, 4); P("#868ca3", 4, -21 + b, 2, 2);
   ctx.restore();
-  if (canta) for (let i = 0; i < 4; i++) {
-    const p = (t * .55 + i / 4) % 1, nx = x + (i % 2 ? 16 : -20) + Math.sin(p * 7 + i) * 5, ny = y - 30 - p * 34;
-    ctx.globalAlpha = Math.min(1, (1 - p) * 2); caja(LUCES[i], nx, ny, 3, 2); caja(LUCES[i], nx + 2, ny - 6, 1, 7); caja(LUCES[i], nx + 3, ny - 6, 2, 2); ctx.globalAlpha = 1;
+  for (let i = 0; i < 6; i++) {
+    const p = (t * .5 + i / 6) % 1, nx = x + (i % 2 ? 16 : -20) + Math.sin(p * 7 + i) * 5, ny = y - 30 - p * 34;
+    ctx.globalAlpha = Math.min(1, (1 - p) * 2); caja(LUCES[i % 4], nx, ny, 3, 2); caja(LUCES[i % 4], nx + 2, ny - 6, 1, 7); caja(LUCES[i % 4], nx + 3, ny - 6, 2, 2); ctx.globalAlpha = 1;
   }
 }
 
-/* ---------- Carta y canción (reproductor oficial de YouTube) ---------- */
-const marcoCancion = () => $("cancion").querySelector("iframe");
-function carta() {
-  if (audio) audio.suspend();
-  if (/^[\w-]{11}$/.test(V.cancion)) {
-    const f = document.createElement("iframe");
-    f.title = "Jukiar, de Clarent y Quevedo"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.referrerPolicy = "strict-origin-when-cross-origin";
-    f.src = `https://www.youtube-nocookie.com/embed/${V.cancion}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-    f.onload = () => f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube-nocookie.com");
-    $("cancion").replaceChildren(f); $("cancion").hidden = false;
-  }
-  $("carta").hidden = false; $("carta").scrollTop = 0; void $("carta").offsetWidth; $("carta").classList.add("sube");
+/* ---------- Canción: fragmento oficial de Apple Music, sin vídeo ---------- */
+let cancionBuf = null, cancionPide = null, voz = null;
+function cargarCancion() {
+  if (cancionBuf || cancionPide || !audio) return;
+  cancionPide = fetch(V.cancion).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => audio.decodeAudioData(b)).then(b => { cancionBuf = b; }).catch(() => { cancionPide = null; });
 }
-// Mini Quevedo canta mientras suena la canción y se calla si se pausa.
-addEventListener("message", e => {
-  if (!F || !marcoCancion() || e.source !== marcoCancion().contentWindow || e.origin !== "https://www.youtube-nocookie.com") return;
-  try { const s = JSON.parse(e.data).info?.playerState; if (typeof s === "number") F.canta = s === 1; } catch (err) { /* mensaje ajeno */ }
-});
-function cerrarCarta() { $("carta").classList.remove("sube"); $("carta").hidden = true; $("cancion").replaceChildren(); $("marcador").hidden = false; if (audio) audio.resume(); }
+function cantar() {
+  if (!audio || !cancionBuf) return;
+  const s = audio.createBufferSource(), g = audio.createGain(), banda = audio.createBiquadFilter(), oido = audio.createAnalyser();
+  s.buffer = cancionBuf; g.gain.value = mudo ? 0 : .85; banda.type = "bandpass"; banda.frequency.value = 1100; banda.Q.value = .7; oido.fftSize = 512;
+  s.connect(g).connect(audio.destination); s.connect(banda).connect(oido); s.start();
+  voz = { s, g, oido, datos: new Uint8Array(oido.fftSize), media: .05, nivel: 0 };
+  const esta = voz; s.onended = () => { if (voz === esta) { voz = null; if (F) cantar(); } };
+}
+function callar() { if (voz) { const v = voz; voz = null; v.s.onended = null; v.s.stop(); } }
+// Abre la boca según el volumen de la zona de la voz.
+function escuchar() {
+  if (!voz) return;
+  voz.oido.getByteTimeDomainData(voz.datos);
+  let suma = 0; for (const d of voz.datos) suma += (d - 128) ** 2;
+  const n = Math.sqrt(suma / voz.datos.length) / 128;
+  voz.media += (n - voz.media) * .03; voz.nivel += (n - voz.nivel) * .5;
+  F.boca = voz.nivel < voz.media * .7 || n < .004 ? 0 : voz.nivel < voz.media * 1.15 ? 1 : 2;
+}
+
+function carta() { $("carta").hidden = false; $("carta").scrollTop = 0; void $("carta").offsetWidth; $("carta").classList.add("sube"); }
+function cerrarCarta() { callar(); $("carta").classList.remove("sube"); $("carta").hidden = true; $("marcador").hidden = false; }
 
 function seguir() {
   cerrarCarta();

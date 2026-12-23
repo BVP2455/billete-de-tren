@@ -13,15 +13,6 @@ window.VIAJE = {
   vidas: 3,
   pelo: "#6b3f26",
 
-  // Cada partida perdida descubre el siguiente trozo, en este orden.
-  trozos: [
-    "En el pueblo ya preguntan cuándo vuelves, y eso que aún no has salido.",
-    "Lo sentimos, pero tu amiga está en otro vagón. Sigue, que vas lanzada.",
-    "Si ves a alguien enorme dormido en la vía, tranquila: también está de vacaciones.",
-    "Cocina en llamas. Por una vez, no es problema tuyo.",
-    "Si sobrevives a los zombis, sobrevives al equipaje de mano."
-  ],
-
   titulo: "¡Has llegado!",
   mensaje: [
     "Si estás leyendo esto, has cruzado un pueblo, un reino, un campo, un barrio y una mansión llena de zombis. El viaje de verdad va a ser pan comido.",
@@ -30,6 +21,6 @@ window.VIAJE = {
   ],
   firma: "Javi",
 
-  // Vídeo de YouTube que canta mini Quevedo: "Jukiar", canal oficial de Clarent.
-  cancion: "2_AimPzq8z4"
+  // Lo que canta mini Quevedo: fragmento oficial de "Jukiar" en Apple Music.
+  cancion: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/ee/66/44ee66e4-7e27-8611-6c8f-74a9d0289ac9/mzaf_902917860167062049.plus.aac.p.m4a"
 };

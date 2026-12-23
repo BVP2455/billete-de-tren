@@ -105,7 +105,7 @@ function mostrar(id) { ["inicio", "juego"].forEach(s => { $(s).hidden = s !== id
 
 function empezar() {
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
-  mostrar("juego"); medir();
+  mostrar("juego"); medir(); cargarCancion();
   E = {
     modo: "corre", x: 0, y: TECHO, vy: 0, suelo: true, saltos: 0, aire: 0, buffer: 0, vidas: V.vidas || 3, protegida: 0, estrella: 0, flota: 0,
     km: 0, mundo: 0, previo: 0, mezcla: 1, cosasN: 0, vagones: [{ x: -80, y: TECHO, w: 430, tipo: 0, color: "#c9504a" }], cosas: [], chispas: [], textos: [],
@@ -210,9 +210,8 @@ function avanzar(dt) {
   const kmT = Math.floor(E.km) + " km"; if ($("km").textContent !== kmT) { $("km").textContent = kmT; $("avance").style.transform = `scaleX(${Math.min(1, E.km / META)})`; }
 }
 
-function dialogo(titulo, texto, trozo, boton, accion) {
+function dialogo(titulo, texto, boton, accion) {
   $("dtitulo").textContent = titulo; $("dtexto").textContent = texto;
-  $("trozo").hidden = !trozo; if (trozo) { $("trozon").textContent = trozo[0]; $("trozot").textContent = trozo[1]; }
   $("seguir").textContent = boton; $("seguir").onclick = accion;
   $("dialogo").hidden = false; $("seguir").disabled = true;
   // Evita que el último toque de la partida pulse el botón.
@@ -221,13 +220,11 @@ function dialogo(titulo, texto, trozo, boton, accion) {
 
 function terminar() {
   E.modo = "fin";
-  const km = Math.floor(E.km), record = Math.max(guardado.leer("record"), km), n = guardado.leer("trozos") + 1;
+  const km = Math.floor(E.km), record = Math.max(guardado.leer("record"), km);
   guardado.poner("record", record);
-  let trozo = null;
-  if (n <= V.trozos.length) { guardado.poner("trozos", n); trozo = [`Mensaje ${n} de ${V.trozos.length}`, V.trozos[n - 1]]; }
   const falta = E.meta ? "Y Málaga ya es tuya." : `Te faltaban ${META - km} km para Málaga.`;
   $("viejoven").className = "arriba";
-  dialogo("Fin del trayecto", `Has llegado al km ${km}. ${falta} Tu récord: ${record} km.`, trozo, "Otra vez", empezar);
+  dialogo("Fin del trayecto", `Has llegado al km ${km}. ${falta} Tu récord: ${record} km.`, "Otra vez", empezar);
 }
 
 /* ---------- Dibujo ---------- */
