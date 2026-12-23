@@ -46,8 +46,6 @@ function medir() {
 
 /* ---------- Sonido ---------- */
 let audio = null, mudo = false, notaSig = 0, notaN = 0;
-// Jingle Bells (dominio público): [semitonos desde do, duración en corcheas]
-const MELODIA = [[4, 2], [4, 2], [4, 4], [4, 2], [4, 2], [4, 4], [4, 2], [7, 2], [0, 3], [2, 1], [4, 8], [5, 2], [5, 2], [5, 3], [5, 1], [5, 2], [4, 2], [4, 2], [4, 1], [4, 1], [4, 2], [2, 2], [2, 2], [4, 2], [2, 4], [7, 4]];
 function nota(f, cuando, dura, vol, tipo = "square", hasta) {
   const o = audio.createOscillator(), g = audio.createGain();
   o.type = tipo; o.frequency.setValueAtTime(f, cuando);
@@ -64,21 +62,9 @@ function sonar(tipo) {
   if (tipo === "golpe") nota(240, t, .28, .07, "sawtooth", 55);
   if (tipo === "regalo") [523, 659, 784, 1047].forEach((f, i) => nota(f, t + i * .07, .15, .045));
   if (tipo === "zona") [392, 523, 659].forEach((f, i) => nota(f, t + i * .1, .22, .045, "triangle"));
-  if (tipo === "fin") [392, 330, 262, 196].forEach((f, i) => nota(f, t + i * .14, .22, .05));
+  if (tipo === "fin") { nota(95, t, 1.8, .3, "sine", 28); nota(62, t + .35, 2.4, .14, "sawtooth", 30); ruido(t, 1.1, .1, 300); }
   if (tipo === "meta") [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => nota(f, t + i * .12, .25, .05));
 }
-function musica() {
-  if (mudo || !audio || audio.state !== "running" || !E || E.modo !== "corre") return;
-  if (notaSig < audio.currentTime) notaSig = audio.currentTime + .05;
-  const corchea = E.mundo === 4 ? .17 : .145 - Math.min(.025, E.km / 9000);
-  while (notaSig < audio.currentTime + .25) {
-    const [s, d] = MELODIA[notaN % MELODIA.length], f = 392 * Math.pow(2, (s - (E.mundo === 4 && s === 4 ? 1 : 0)) / 12);
-    nota(f, notaSig, corchea * d * .85, .016);
-    for (let i = 0; i < d; i += 2) nota(i % 4 ? 147 : 98, notaSig + i * corchea, .09, .035, "triangle");
-    notaSig += corchea * d; notaN++;
-  }
-}
-
 /* ---------- Generación del tren ---------- */
 const mundoEn = x => { const km = x / PX_KM; return km >= META ? [5, 0, 1, 2, 3, 4][Math.floor((km - META) / TRAMO) % 6] : Math.floor(km / TRAMO); };
 const velocidad = km => km < META ? 92 + 74 * km / META : Math.min(205, 166 + (km - META) * .12);
@@ -115,7 +101,7 @@ function generar() {
 }
 
 /* ---------- Partida ---------- */
-function mostrar(id) { ["inicio", "juego", "carta"].forEach(s => { $(s).hidden = s !== id; }); }
+function mostrar(id) { ["inicio", "juego"].forEach(s => { $(s).hidden = s !== id; }); }
 
 function empezar() {
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) { audio = null; }
@@ -126,7 +112,7 @@ function empezar() {
     sigRegalo: 14, giro: 0, aplasta: 0, sacude: 0, congela: 0, t: 0, muerte: 0, meta: false, zombi: -70, cartel: 0
   };
   notaN = 0; notaSig = 0;
-  $("dialogo").hidden = true; $("pista").hidden = false;
+  $("dialogo").hidden = true; $("pista").hidden = false; $("viejoven").hidden = true; $("juego").classList.remove("muerta"); temaActual = -1; F = null;
   generar(); cartel(MUNDOS[0].nombre); hud();
 }
 
@@ -152,7 +138,7 @@ function herir(caida) {
   E.vidas--; hud(); E.sacude = .35; E.congela = .09; sonar("golpe");
   if (navigator.vibrate) navigator.vibrate(80);
   for (let i = 0; i < 14; i++) chispa(E.x, E.y - 9, azar(-80, 80), azar(-110, 20), azar(.3, .7), elegir(["#ffffff", "#ff5a5f", "#ffe14d"]), 260);
-  if (E.vidas <= 0) { E.modo = "cae"; E.muerte = 1.1; E.vy = -190; sonar("fin"); return; }
+  if (E.vidas <= 0) { E.modo = "cae"; E.muerte = 1; E.vy = -190; sonar("fin"); $("juego").classList.add("muerta"); $("viejoven").className = ""; $("viejoven").hidden = false; $("pista").hidden = true; return; }
   E.protegida = 1.7;
   if (caida) { E.flota = 1; E.vy = 0; E.y = TECHO - 58; E.saltos = 1; E.protegida = 2.6; }
 }
@@ -164,6 +150,7 @@ function avanzar(dt) {
   E.textos = E.textos.filter(p => (p.vida -= dt) > 0); E.textos.forEach(p => { p.y -= 24 * dt; });
   if (E.congela > 0) { E.congela -= dt; return; }
   if (E.modo === "cae") { E.muerte -= dt; E.vy += 620 * dt; E.y += E.vy * dt; E.giro += dt; if (E.muerte <= 0) terminar(); return; }
+  if (E.modo === "final") return avanzarFinal(dt);
   if (E.modo !== "corre") return;
 
   const v = velocidad(E.km) * (E.estrella > 0 ? 1.22 : 1), yAntes = E.y;
@@ -173,7 +160,7 @@ function avanzar(dt) {
 
   const m = mundoEn(E.x);
   if (m !== E.mundo) { E.previo = E.mundo; E.mundo = m; E.mezcla = 0; cartel(MUNDOS[m].nombre); if (m < 5) sonar("zona"); }
-  if (E.km >= META && !E.meta) { E.meta = true; llegar(); return; }
+  if (E.km >= META && !E.meta) { E.meta = true; guardado.poner("record", Math.max(guardado.leer("record"), META)); empezarFinal(); return; }
 
   if (E.flota > 0) { E.y = TECHO - 58 + Math.sin(E.t * 5) * 3; }
   else {
@@ -239,27 +226,16 @@ function terminar() {
   let trozo = null;
   if (n <= V.trozos.length) { guardado.poner("trozos", n); trozo = [`Mensaje ${n} de ${V.trozos.length}`, V.trozos[n - 1]]; }
   const falta = E.meta ? "Y Málaga ya es tuya." : `Te faltaban ${META - km} km para Málaga.`;
+  $("viejoven").className = "arriba";
   dialogo("Fin del trayecto", `Has llegado al km ${km}. ${falta} Tu récord: ${record} km.`, trozo, "Otra vez", empezar);
 }
 
-function llegar() {
-  E.modo = "meta"; E.mezcla = 1; $("km").textContent = META + " km"; $("avance").style.transform = "none"; sonar("meta");
-  guardado.poner("record", Math.max(guardado.leer("record"), META));
-  dialogo("Próxima parada: Málaga", `205 km por los techos de un tren y ${E.cosasN} tesoros en la mochila. Eres oficialmente imparable.`, null, "Bajar al andén", carta);
-}
-function carta() { mostrar("carta"); $("carta").scrollTop = 0; }
-function seguir() {
-  if (!E || E.modo !== "meta") return empezar();
-  mostrar("juego"); medir(); $("dialogo").hidden = true;
-  E.modo = "corre"; E.vidas = V.vidas || 3; E.protegida = 2.5; hud(); cartel(MUNDOS[5].nombre);
-}
-
 /* ---------- Dibujo ---------- */
-function paisaje(n, alfa) {
+function paisaje(n, alfa, px) {
   const M = MUNDOS[n];
   ctx.globalAlpha = alfa;
   ctx.drawImage(cielos[n], 0, 0);
-  for (const { c, vel } of capas[n]) { const x = -Math.floor(E.x * vel % ANCHO_CAPA); ctx.drawImage(c, x, 0); if (x + ANCHO_CAPA < ANCHO) ctx.drawImage(c, x + ANCHO_CAPA, 0); }
+  for (const { c, vel } of capas[n]) { const x = -Math.floor(px * vel % ANCHO_CAPA); ctx.drawImage(c, x, 0); if (x + ANCHO_CAPA < ANCHO) ctx.drawImage(c, x + ANCHO_CAPA, 0); }
   caja(M.suelo, 0, TECHO + 44, ANCHO, H);
   ctx.globalAlpha = 1;
 }
@@ -287,7 +263,7 @@ function vagon(v, cam) {
 
 function jugadora(cam) {
   if (E.protegida > 0 && E.modo === "corre" && !E.flota && Math.floor(E.t * 14) % 2) return;
-  const x = Math.round(E.x - cam), y = Math.round(E.y), f = Math.floor(E.x / 7) % 4;
+  const x = Math.round(E.x - cam), y = Math.round(E.y), f = F && F.t > 2.9 ? 3 : Math.floor(E.x / 7) % 4;
   ctx.save(); ctx.translate(x, y - 8);
   if (E.giro > 0) ctx.rotate(Math.round((.38 - E.giro) / .38 * 8) * Math.PI / 4);
   ctx.scale(1 + E.aplasta * .8, 1 - E.aplasta); ctx.translate(0, 8 * E.aplasta);
@@ -314,20 +290,22 @@ function jugadora(cam) {
 function pintar() {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
   if (E.sacude > 0) ctx.translate(Math.round(azar(-3, 3)), Math.round(azar(-3, 3)));
-  const cam = E.x - X_JUG;
-  if (E.mezcla < 1) { paisaje(E.previo, 1); paisaje(E.mundo, E.mezcla); } else paisaje(E.mundo, 1);
+  const cam = F ? camaraFinal() : E.x - X_JUG, px0 = cam + X_JUG;
+  if (F) { caja("#ffffff", 0, 0, ANCHO, H); encuadre(); }
+  if (E.mezcla < 1) { paisaje(E.previo, 1, px0); paisaje(E.mundo, E.mezcla, px0); } else paisaje(E.mundo, 1, px0);
   if (E.mundo === 4) for (let i = 0; i < 4; i++) { const bx = (i * 57 + 400 - E.t * (16 + i * 5) % 220) % 200 - 15, by = 70 + i * 19 + Math.sin(E.t * 3 + i) * 7, a = Math.floor(E.t * 8 + i) % 2; caja("#05070f", bx, by, 3, 3); caja("#05070f", bx - 4, by - a * 2, 4, 2); caja("#05070f", bx + 3, by - a * 2, 4, 2); }
-  if (E.modo === "meta" || E.mundo === 5) for (let k = 0; k < 3; k++) {
+  if (E.mundo === 5) for (let k = 0; k < 3; k++) {
     const c = E.t / 1.5 + k / 3, n = Math.floor(c), p = c - n, cx = 20 + (n * 67 + k * 41) % 120, cy = 60 + (n * 31 + k * 23) % 60;
     ctx.globalAlpha = 1 - p; for (let i = 0; i < 16; i++) for (const r of [24, 13]) caja(LUCES[(n + k + (r === 13 ? 1 : 0)) % 4], cx + Math.cos(i * .3927) * r * Math.sqrt(p), cy + Math.sin(i * .3927) * r * Math.sqrt(p) + p * p * 8, 2, 2); ctx.globalAlpha = 1;
   }
   // Postes de la catenaria, detrás del tren para no tapar obstáculos
-  for (let i = 0; i < 2; i++) { const px = ((i * 150 - E.x) % 300 + 300) % 300 - 20; caja("#1c2140", px, 48, 3, TECHO); caja("#1c2140", px - 10, 54, 24, 2); }
+  for (let i = 0; i < 2; i++) { const px = ((i * 150 - px0) % 300 + 300) % 300 - 20; caja("#1c2140", px, 48, 3, TECHO); caja("#1c2140", px - 10, 54, 24, 2); }
   caja("#1c2140", 0, 52, ANCHO, 1);
   // Vía
-  caja("#777da0", 0, TECHO + 46, ANCHO, 6); for (let i = -(E.x % 10); i < ANCHO; i += 10) caja("#4d3033", i, TECHO + 48, 6, 4); caja("#eef1ff", 0, TECHO + 45, ANCHO, 2);
+  caja("#777da0", 0, TECHO + 46, ANCHO, 6); for (let i = -(px0 % 10); i < ANCHO; i += 10) caja("#4d3033", i, TECHO + 48, 6, 4); caja("#eef1ff", 0, TECHO + 45, ANCHO, 2);
   for (let i = 0; i < E.vagones.length - 1; i++) { const a = E.vagones[i], b = E.vagones[i + 1]; caja("#3a3f63", a.x + a.w - cam, TECHO + 34, Math.ceil(b.x - a.x - a.w) + 1, 4); }
   E.vagones.forEach(v => vagon(v, cam));
+  if (F) pintarEstacion(cam);
   for (const c of E.cosas) {
     const x = c.x - cam; if (x < -30 || x > ANCHO + 30) continue;
     const s = 12 * (c.escala || 1); let y = c.y + c.h - s, dx = 0;
@@ -352,8 +330,8 @@ function pintar() {
   // Montones de nieve y abetos en primer plano, por debajo de la vía
   caja("#ffffff", 0, TECHO + 80, ANCHO, H);
   for (let i = 0; i < 5; i++) {
-    const largo = 260, fx = ((i * 52 - E.x * 1.35) % largo + largo) % largo - 45, fy = TECHO + 74 + i % 3 * 4;
-    for (let k = 0; k < 40; k++) { const a = Math.round(9 * Math.sin(k / 39 * Math.PI)); caja("#ffffff", fx + k, fy - a, 1, H); }
+    const largo = 260, fx = ((i * 52 - px0 * 1.35) % largo + largo) % largo - 45, fy = TECHO + 74 + i % 3 * 4;
+    for (let k = 0; k < 40; k++) { const a = Math.round(9 * Math.sin(k / 39 * Math.PI)); caja("#ffffff", fx + k, fy - a, 2, H); }
     if (i % 2) for (let q = 0; q < 3; q++) for (let k = 0; k < 6; k++) { const w = k + (3 - q) * 2; caja(k > 3 ? "#17543f" : "#227553", fx + 20 - w, fy - 8 - q * 5 - 5 + k, w * 2 + 1, 1); if (!k) caja("#ffffff", fx + 20 - w, fy - 13 - q * 5, w * 2 + 1, 1); }
   }
   copos.forEach(([cx, cy, v, q]) => { const x = ((cx - E.x * q + E.t * 4) % ANCHO + ANCHO) % ANCHO; caja("#ffffff", x, (cy + E.t * v) % H, q > .55 ? 2 : 1, q > .55 ? 2 : 1); });
@@ -366,12 +344,12 @@ function bucle(ms) {
   requestAnimationFrame(bucle);
   const dt = Math.min(.05, (ms - antes) / 1000); antes = ms;
   if (!E || $("juego").hidden) return;
-  resto += dt; while (resto >= 1 / 120) { avanzar(1 / 120); resto -= 1 / 120; }
+  resto += E.modo === "cae" ? dt * .36 : dt; while (resto >= 1 / 120) { avanzar(1 / 120); resto -= 1 / 120; }
   musica(); pintar();
 }
 
 /* ---------- Controles ---------- */
-$("juego").addEventListener("pointerdown", e => { if (e.target.closest("button, #dialogo")) return; e.preventDefault(); pulsado = true; saltar(); });
+$("juego").addEventListener("pointerdown", e => { if (e.target.closest("button, #dialogo, #carta")) return; e.preventDefault(); pulsado = true; saltar(); });
 ["pointerup", "pointercancel"].forEach(n => addEventListener(n, () => { pulsado = false; }));
 addEventListener("keydown", e => { if (!["Space", "ArrowUp"].includes(e.code) || $("juego").hidden || !$("dialogo").hidden) return; e.preventDefault(); if (!e.repeat) { pulsado = true; saltar(); } });
 addEventListener("keyup", () => { pulsado = false; });
@@ -380,10 +358,8 @@ addEventListener("resize", medir);
 document.addEventListener("visibilitychange", () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
 
 $("subir").onclick = empezar;
-$("otra").onclick = seguir;
 $("sonido").onclick = e => { mudo = !mudo; $("sonido").classList.toggle("mudo", mudo); $("sonido").setAttribute("aria-pressed", mudo); e.currentTarget.blur(); };
 
 ["nombre", "origen", "destino", "fecha", "hora", "tren", "coche", "plaza", "titulo", "firma"].forEach(c => { $(c).textContent = V[c]; });
 $("texto").replaceChildren(...V.mensaje.map(t => Object.assign(document.createElement("p"), { textContent: t })));
-if (/^https:\/\//.test(V.playlist)) { $("playlist").href = V.playlist; $("playlist").hidden = false; }
 requestAnimationFrame(bucle);

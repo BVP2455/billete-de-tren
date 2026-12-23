@@ -30,6 +30,6 @@ window.VIAJE = {
   ],
   firma: "Javi",
 
-  // Enlace de la playlist. Si está vacío, el botón no sale.
-  playlist: ""
+  // Vídeo de YouTube que canta mini Quevedo: "Jukiar", canal oficial de Clarent.
+  cancion: "2_AimPzq8z4"
 };

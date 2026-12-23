@@ -80,9 +80,19 @@
   #trozon { display: block; color: #7a1f68; font-size: 15px; }
   #dialogo h2 { font-size: 21px; line-height: 1.2; }
 
-  #carta .centro { background: #fff; color: #33203a; border-radius: 12px; padding: 26px 22px; }
+  #carta { position: absolute; left: 0; right: 0; bottom: 0; max-height: 60%; overflow-y: auto; touch-action: pan-y; background: #fff; color: #33203a; border-radius: 18px 18px 0 0; padding: 24px 22px max(22px, env(safe-area-inset-bottom)); display: grid; gap: 16px; transform: translateY(100%); transition: transform .9s cubic-bezier(.2, .8, .2, 1); user-select: text; -webkit-user-select: text; }
+  #carta.sube { transform: none; }
   #carta .plano { color: #7a1f68; }
-  #carta h2 { font-size: 40px; line-height: 1.05; color: #7a1f68; text-wrap: balance; }
+  #carta h2 { font-size: 34px; line-height: 1.05; color: #7a1f68; text-wrap: balance; }
+  #cancion iframe { display: block; width: 100%; height: 210px; border: 0; border-radius: 10px; }
+  #lienzo { transition: filter .5s; }
+  .muerta #cartel { display: none; }
+  .muerta #lienzo { filter: grayscale(1) contrast(1.15) brightness(.62); }
+  #viejoven { position: absolute; left: 0; right: 0; top: 50%; padding: 16px 14px; background: linear-gradient(90deg, #0000, #000c 18% 82%, #0000); transform: translateY(-50%); transition: top .5s cubic-bezier(.2, .8, .2, 1); pointer-events: none; animation: banda .45s .35s both; }
+  #viejoven.arriba { top: 27%; }
+  #viejoven svg { display: block; width: 100%; max-width: 400px; margin: 0 auto; overflow: visible; animation: golpe .55s .35s cubic-bezier(.15, .9, .3, 1) both; }
+  @keyframes banda { from { opacity: 0; } }
+  @keyframes golpe { from { opacity: 0; transform: scale(2.2); } }
   #texto { display: grid; gap: 14px; font-size: 19px; overflow-wrap: anywhere; }
   #firma { font-size: 24px; font-weight: 700; }
   .acciones { display: grid; gap: 14px; }
@@ -124,29 +134,27 @@
     </div>
     <p id="cartel"></p>
     <p id="pista">Toca para saltar y mantén para subir más. Toca otra vez en el aire: doble salto.</p>
+    <div id="viejoven" hidden><svg viewBox="-10 -10 587 120" role="img" aria-label="Viejoven" fill="#c4222c" fill-rule="evenodd" stroke="#000" stroke-width="13" stroke-linejoin="round" paint-order="stroke"><path transform="translate(0)" d="M0 0H35V12L30 14L40 60L50 14L45 12V0H78V12L72 14L54 100H26L6 14L0 12Z"/><path transform="translate(85)" d="M0 0H38V12L32 15V85L38 88V100H0V88L6 85V15L0 12Z"/><path transform="translate(130)" d="M0 0H58V31L50 23H33V40H49L53 36V64L49 60H33V77H51L60 68V100H0V88L6 85V15L0 12Z"/><path transform="translate(197)" d="M12 0H54V12L48 15V74Q48 100 24 100H18Q-4 100 -4 78V62L2 58H20V74Q20 79 21 79T22 74V15L12 12Z"/><path transform="translate(260)" d="M24 0H46Q70 0 70 24V76Q70 100 46 100H24Q0 100 0 76V24Q0 0 24 0ZM32 20L27 26V74L32 80H38L43 74V26L38 20Z"/><path transform="translate(337)" d="M0 0H35V12L30 14L40 60L50 14L45 12V0H78V12L72 14L54 100H26L6 14L0 12Z"/><path transform="translate(422)" d="M0 0H58V31L50 23H33V40H49L53 36V64L49 60H33V77H51L60 68V100H0V88L6 85V15L0 12Z"/><path transform="translate(489)" d="M0 0H33L50 45V15L44 12V0H78V12L72 15V100H48L28 50V85L34 88V100H0V88L6 85V15L0 12Z"/></svg></div>
     <div id="dialogo" role="dialog" aria-labelledby="dtitulo" hidden>
       <h2 id="dtitulo"></h2>
       <p id="dtexto"></p>
       <p id="trozo" hidden><b id="trozon"></b><span id="trozot"></span></p>
       <button id="seguir"></button>
     </div>
-  </section>
-
-  <section id="carta" class="pantalla" hidden>
-    <div class="centro">
+    <div id="carta" hidden>
       <h2 id="titulo"></h2>
       <div id="texto"></div>
       <p id="firma"></p>
-      <div class="acciones">
-        <a id="playlist" class="boton" target="_blank" rel="noopener" hidden>Escuchar tu playlist</a>
-        <button id="otra" class="plano">Seguir el viaje sin fin</button>
-      </div>
+      <div id="cancion" hidden></div>
+      <button id="otra">Seguir el viaje sin fin</button>
     </div>
   </section>
 </main>
-<script src="config.js?v=4"></script>
-<script src="mundos.js?v=4"></script>
-<script src="juego.js?v=4"></script>
-<script src="escena.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="mundos.js?v=5"></script>
+<script src="juego.js?v=5"></script>
+<script src="musica.js?v=5"></script>
+<script src="final.js?v=5"></script>
+<script src="escena.js?v=5"></script>
 </body>
 </html>
