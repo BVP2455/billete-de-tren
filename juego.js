@@ -224,7 +224,6 @@ addEventListener("keydown", e => {
 addEventListener("resize", medir);
 
 $("subir").onclick = empezar;
-$("saltar").onclick = carta;
 $("otra").onclick = empezar;
 $("seguir").onclick = () => G.zona === ZONAS.length - 1 ? carta() : empezarZona(G.zona + 1);
 $("sonido").onclick = () => {
@@ -233,7 +232,7 @@ $("sonido").onclick = () => {
   $("sonido").setAttribute("aria-pressed", mudo);
 };
 
-["nombre", "origen", "destino", "fecha", "hora", "titulo", "firma"].forEach(c => { $(c).textContent = V[c]; });
+["nombre", "origen", "destino", "fecha", "hora", "tren", "coche", "plaza", "clase", "tarifa", "localizador", "titulo", "firma"].forEach(c => { $(c).textContent = V[c]; });
 $("texto").replaceChildren(...V.mensaje.map(t => Object.assign(document.createElement("p"), { textContent: t })));
 if (/^https:\/\//.test(V.playlist)) { $("playlist").href = V.playlist; $("playlist").hidden = false; }
 requestAnimationFrame(bucle);

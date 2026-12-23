@@ -31,16 +31,32 @@
   .pantalla { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; padding: max(28px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom)); }
   .pantalla > .centro { margin: auto 0; display: grid; gap: 22px; }
 
-  .billete { background: var(--amarillo); color: var(--tinta); border-radius: 14px; position: relative; }
-  .billete .arriba { padding: 22px 22px 20px; }
-  .billete .abajo { padding: 18px 22px 20px; border-top: 3px dashed var(--noche); display: flex; justify-content: space-between; gap: 16px; }
-  .billete .abajo::before, .billete .abajo::after { content: ""; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: var(--noche); transform: translateY(-31px); }
-  .billete .abajo::before { left: -12px; } .billete .abajo::after { right: -12px; }
-  .billete h1 { font-size: clamp(32px, 10vw, 44px); line-height: 1.05; overflow-wrap: anywhere; margin-bottom: 18px; text-wrap: balance; }
-  .dato { font-size: 15px; line-height: 1.3; }
-  .dato b { display: block; font-size: 20px; overflow-wrap: anywhere; }
-  .ruta { display: grid; gap: 12px; }
+  #escena { position: absolute; inset: 0; }
+  #inicio .centro { margin: 0 auto; width: 100%; max-width: 420px; gap: 16px; }
+  .billete {
+    background: #fff; color: #33203a; border-radius: 12px; overflow: hidden; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --corte: 92px;
+    -webkit-mask: radial-gradient(circle 10px at 0 calc(100% - var(--corte)), #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% calc(100% - var(--corte)), #0000 97%, #000) right / 51% 100% no-repeat;
+    mask: radial-gradient(circle 10px at 0 calc(100% - var(--corte)), #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% calc(100% - var(--corte)), #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .cabecera { background: #7a1f68; color: #fff; padding: 9px 18px 11px; display: flex; justify-content: space-between; align-items: baseline; }
+  .cabecera strong { font-size: 25px; line-height: 1.1; font-style: italic; letter-spacing: -.03em; }
+  .cabecera span { font-size: 14px; }
+  .ruta { padding: 13px 18px 0; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; }
+  .ruta p { font-size: 19px; line-height: 1.2; font-weight: 700; padding: 3px 0 12px; }
+  .ruta p small { display: block; font-size: 14px; font-weight: 400; }
+  .ruta i { width: 12px; position: relative; }
+  .ruta i::before { content: ""; position: absolute; top: 8px; left: 0; width: 12px; height: 12px; border: 3px solid #7a1f68; border-radius: 50%; background: #fff; z-index: 1; }
+  .ruta i:first-child::after { content: ""; position: absolute; top: 14px; bottom: -14px; left: 5px; width: 2px; background: #7a1f68; }
+  .ruta p + i::before { background: #7a1f68; }
+  .datos { padding: 0 18px 12px; display: grid; grid-template-columns: 1fr auto auto; gap: 9px 14px; }
+  .dato { font-size: 13px; line-height: 1.25; color: #6b5871; }
+  .dato b { display: block; font-size: 16px; color: #33203a; overflow-wrap: anywhere; }
+  .resguardo { height: 92px; border-top: 2px dashed #b99ab4; padding: 13px 18px 0; text-align: center; font-size: 13px; line-height: 1.3; color: #6b5871; }
+  .barras { height: 38px; margin-bottom: 7px; background: repeating-linear-gradient(90deg, #33203a 0 2px, #0000 2px 5px, #33203a 5px 9px, #0000 9px 11px, #33203a 11px 12px, #0000 12px 16px, #33203a 16px 19px, #0000 19px 23px); }
 
+  @media (max-width: 400px) { .dato b { font-size: 15px; } .cabecera, .ruta, .datos, .resguardo { padding-left: 14px; padding-right: 14px; } }
+  @media (max-height: 740px) { #inicio { padding-top: 14px; } .billete { --corte: 38px; } .resguardo { height: 38px; padding-top: 9px; } .barras { display: none; } .ruta p { padding-bottom: 8px; } .datos { row-gap: 5px; } #inicio .centro { gap: 12px; } }
   #juego { position: absolute; inset: 0; }
   canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; }
   #marcador { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--tinta); border-radius: 10px; padding: 8px 8px 8px 14px; pointer-events: none; }
@@ -56,7 +72,9 @@
   #dialogo { position: absolute; left: 12px; right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); background: var(--papel); color: var(--tinta); border: 4px solid var(--tinta); border-radius: 16px; padding: 20px; display: grid; gap: 16px; }
   #dialogo h2 { font-size: 21px; line-height: 1.2; }
 
-  #carta h2 { font-size: 40px; line-height: 1.05; color: var(--amarillo); text-wrap: balance; }
+  #carta .centro { background: #fff; color: #33203a; border-radius: 12px; padding: 26px 22px; }
+  #carta .plano { color: #7a1f68; }
+  #carta h2 { font-size: 40px; line-height: 1.05; color: #7a1f68; text-wrap: balance; }
   #texto { display: grid; gap: 14px; font-size: 19px; overflow-wrap: anywhere; }
   #firma { font-size: 24px; font-weight: 700; }
   .acciones { display: grid; gap: 14px; }
@@ -64,25 +82,29 @@
 </head>
 <body>
 <main id="marco">
+  <canvas id="escena" aria-hidden="true"></canvas>
   <section id="inicio" class="pantalla">
     <div class="centro">
       <div class="billete">
-        <div class="arriba">
-          <h1 id="nombre"></h1>
-          <div class="ruta">
-            <p class="dato">Sale de<b id="origen"></b></p>
-            <p class="dato">Llega a<b id="destino"></b></p>
-          </div>
+        <div class="cabecera"><strong>aventura</strong><span>Billete de tren</span></div>
+        <div class="ruta">
+          <i></i><p><small>Sale de</small><span id="origen"></span></p>
+          <i></i><p><small>Llega a</small><span id="destino"></span></p>
         </div>
-        <div class="abajo">
+        <div class="datos">
+          <p class="dato">Viajera<b id="nombre"></b></p>
+          <p class="dato">Salida<b id="hora"></b></p>
           <p class="dato">Fecha<b id="fecha"></b></p>
-          <p class="dato">Hora<b id="hora"></b></p>
+          <p class="dato">Tren<b id="tren"></b></p>
+          <p class="dato">Coche<b id="coche"></b></p>
+          <p class="dato">Plaza<b id="plaza"></b></p>
+          <p class="dato">Clase<b id="clase"></b></p>
+          <p class="dato">Tarifa<b id="tarifa"></b></p>
+          <p class="dato">Localizador<b id="localizador"></b></p>
         </div>
+        <div class="resguardo"><div class="barras" aria-hidden="true"></div>No válido para viajar. Válido para jugar.</div>
       </div>
-      <div class="acciones">
-        <button id="subir">Subir al tren</button>
-        <button id="saltar" class="plano">Ir directa al mensaje</button>
-      </div>
+      <button id="subir">Subir al tren</button>
     </div>
   </section>
 
@@ -115,7 +137,8 @@
     </div>
   </section>
 </main>
-<script src="config.js"></script>
-<script src="juego.js"></script>
+<script src="config.js?v=2"></script>
+<script src="juego.js?v=2"></script>
+<script src="escena.js?v=2"></script>
 </body>
 </html>

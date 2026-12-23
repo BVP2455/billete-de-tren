@@ -1,10 +1,16 @@
 // Todo lo personal está aquí. Cambia los textos entre comillas y nada más.
 window.VIAJE = {
   nombre: "Viajera",
-  origen: "Casa",
-  destino: "Tu aventura",
+  origen: "Sevilla Santa Justa",
+  destino: "Málaga María Zambrano",
   fecha: "23 DIC 2026",
   hora: "17:30",
+  tren: "AVEntura 2312",
+  coche: "5",
+  plaza: "1UP",
+  clase: "Jugadora 1",
+  tarifa: "Amistad",
+  localizador: "VUELVE",
 
   // Una frase al completar cada zona, en este orden.
   frases: {
