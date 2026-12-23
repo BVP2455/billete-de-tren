@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b2350">
+<meta property="og:title" content="Tienes un billete">
+<meta property="og:description" content="Un viaje cortito antes del viaje largo.">
+<title>Tienes un billete</title>
+<style>
+  :root {
+    --noche: #1b2350; --tinta: #161a38; --amarillo: #ffd23f;
+    --rojo: #d9303e; --papel: #fff; --suave: #c5cdf5;
+    --letra: ui-rounded, "Hiragino Maru Gothic ProN", "Trebuchet MS", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { background: var(--noche); color: var(--papel); font: 18px/1.5 var(--letra); }
+  #marco { position: relative; width: 100%; max-width: 480px; height: 100vh; height: 100dvh; margin: 0 auto; overflow: hidden; }
+  button, .boton {
+    display: block; width: 100%; padding: 15px 20px; border: 0; border-radius: 10px;
+    background: var(--rojo); color: #fff; font: 700 19px/1.2 var(--letra); text-align: center;
+    text-decoration: none; cursor: pointer; box-shadow: 0 5px 0 #8f1a26; touch-action: manipulation;
+  }
+  button:active, .boton:active { transform: translateY(4px); box-shadow: 0 1px 0 #8f1a26; }
+  .plano, .plano:active { background: none; box-shadow: none; color: var(--suave); font-size: 16px; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
+  :focus-visible { outline: 3px solid var(--amarillo); outline-offset: 3px; }
+
+  .pantalla { position: absolute; inset: 0; overflow-y: auto; display: flex; flex-direction: column; padding: max(28px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom)); }
+  .pantalla > .centro { margin: auto 0; display: grid; gap: 22px; }
+
+  .billete { background: var(--amarillo); color: var(--tinta); border-radius: 14px; position: relative; }
+  .billete .arriba { padding: 22px 22px 20px; }
+  .billete .abajo { padding: 18px 22px 20px; border-top: 3px dashed var(--noche); display: flex; justify-content: space-between; gap: 16px; }
+  .billete .abajo::before, .billete .abajo::after { content: ""; position: absolute; width: 24px; height: 24px; border-radius: 50%; background: var(--noche); transform: translateY(-31px); }
+  .billete .abajo::before { left: -12px; } .billete .abajo::after { right: -12px; }
+  .billete h1 { font-size: clamp(32px, 10vw, 44px); line-height: 1.05; overflow-wrap: anywhere; margin-bottom: 18px; text-wrap: balance; }
+  .dato { font-size: 15px; line-height: 1.3; }
+  .dato b { display: block; font-size: 20px; overflow-wrap: anywhere; }
+  .ruta { display: grid; gap: 12px; }
+
+  #juego { position: absolute; inset: 0; }
+  canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; }
+  #marcador { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--tinta); border-radius: 10px; padding: 8px 8px 8px 14px; pointer-events: none; }
+  #zona { font-weight: 700; font-size: 16px; line-height: 1.2; }
+  #huecos { display: flex; gap: 3px; margin-left: auto; }
+  #huecos canvas { width: 24px; height: 24px; opacity: .22; }
+  #huecos canvas.si { opacity: 1; }
+  #sonido { width: 44px; height: 44px; padding: 10px; background: none; box-shadow: none; pointer-events: auto; }
+  #sonido svg { display: block; width: 24px; height: 24px; }
+  #sonido.mudo .ondas { display: none; }
+  #pista { position: absolute; left: 22px; right: 22px; top: 34%; text-align: center; font-weight: 700; font-size: 21px; line-height: 1.3; background: var(--tinta); padding: 14px 16px; border-radius: 10px; pointer-events: none; }
+
+  #dialogo { position: absolute; left: 12px; right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); background: var(--papel); color: var(--tinta); border: 4px solid var(--tinta); border-radius: 16px; padding: 20px; display: grid; gap: 16px; }
+  #dialogo h2 { font-size: 21px; line-height: 1.2; }
+
+  #carta h2 { font-size: 40px; line-height: 1.05; color: var(--amarillo); text-wrap: balance; }
+  #texto { display: grid; gap: 14px; font-size: 19px; overflow-wrap: anywhere; }
+  #firma { font-size: 24px; font-weight: 700; }
+  .acciones { display: grid; gap: 14px; }
+</style>
+</head>
+<body>
+<main id="marco">
+  <section id="inicio" class="pantalla">
+    <div class="centro">
+      <div class="billete">
+        <div class="arriba">
+          <h1 id="nombre"></h1>
+          <div class="ruta">
+            <p class="dato">Sale de<b id="origen"></b></p>
+            <p class="dato">Llega a<b id="destino"></b></p>
+          </div>
+        </div>
+        <div class="abajo">
+          <p class="dato">Fecha<b id="fecha"></b></p>
+          <p class="dato">Hora<b id="hora"></b></p>
+        </div>
+      </div>
+      <div class="acciones">
+        <button id="subir">Subir al tren</button>
+        <button id="saltar" class="plano">Ir directa al mensaje</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="juego" hidden>
+    <canvas id="lienzo" aria-label="Juego: lleva el tren por tres vías, recoge objetos y esquiva obstáculos"></canvas>
+    <div id="marcador">
+      <span id="zona"></span>
+      <span id="huecos"></span>
+      <button id="sonido" aria-label="Silenciar sonido" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path class="ondas" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>
+      </button>
+    </div>
+    <p id="pista">Toca una vía para cambiar de carril</p>
+    <div id="dialogo" role="dialog" aria-labelledby="dtitulo" hidden>
+      <h2 id="dtitulo"></h2>
+      <p id="dtexto"></p>
+      <button id="seguir"></button>
+    </div>
+  </section>
+
+  <section id="carta" class="pantalla" hidden>
+    <div class="centro">
+      <h2 id="titulo"></h2>
+      <div id="texto"></div>
+      <p id="firma"></p>
+      <div class="acciones">
+        <a id="playlist" class="boton" target="_blank" rel="noopener" hidden>Escuchar tu playlist</a>
+        <button id="otra" class="plano">Volver a jugar</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
